@@ -1,25 +1,56 @@
 
-import { useState } from 'react'
-import { Box, Paper, Stack, Typography } from '@mui/material'
-import { CalendarMonth, InfoOutlined } from '@mui/icons-material'
+import { useState, useEffect, useRef } from 'react'
+import {
+    Box,
+    Paper,
+    Stack,
+    Typography,
+    Button,
+} from '@mui/material'
+import {
+    CalendarMonth,
+    InfoOutlined,
+    FavoriteBorder,
+    Favorite,
+} from '@mui/icons-material'
+import { useLocation } from 'react-router-dom'
 
 import ConverterForm from '../components/converter/ConverterForm'
 import ConversionResult from '../components/converter/ConversionResult'
 import { currencies } from '../data/currencies'
 import useFetch from '../hooks/useFetch'
+import { useAppData } from '../context/useAppData'
+
 
 export default function ConverterPage() {
+    const location = useLocation()
+
     const [amount, setAmount] = useState('100')
-    const [fromCurrency, setFromCurrency] = useState('EUR')
-    const [toCurrency, setToCurrency] = useState('USD')
+    const [fromCurrency, setFromCurrency] = useState(
+        () => location.state?.fromCurrency || 'EUR'
+    )
+    const [toCurrency, setToCurrency] = useState(
+        () => location.state?.toCurrency || 'USD'
+    )
     const [error, setError] = useState('')
     const [requestUrl, setRequestUrl] = useState(null)
+
+    const lastLoggedData = useRef(null)
+
+    const { favorites, addFavorite, addHistory } = useAppData()
 
     const {
         data: rateData,
         loading,
         error: apiError,
     } = useFetch(requestUrl)
+
+
+    const isFavorite = favorites.some(
+        (pair) =>
+            pair.fromCurrency === fromCurrency &&
+            pair.toCurrency === toCurrency
+    )
 
     const handleAmountChange = (value) => {
         setAmount(value)
@@ -43,6 +74,12 @@ export default function ConverterPage() {
         setToCurrency(fromCurrency)
         setRequestUrl(null)
         setError('')
+    }
+
+    const handleFavorite = () => {
+        if (isFavorite) return
+
+        addFavorite(fromCurrency, toCurrency)
     }
 
     const handleSubmit = () => {
@@ -70,6 +107,39 @@ export default function ConverterPage() {
 
         setRequestUrl(url)
     }
+
+    // Save successful conversions to history
+    useEffect(() => {
+        if (!rateData || loading || apiError) return
+
+        if (lastLoggedData.current === rateData) return
+
+        const numericAmount = Number(amount)
+        const rate = Number(rateData.rate)
+
+        if (!Number.isFinite(rate) || !Number.isFinite(numericAmount)) {
+            return
+        }
+
+        lastLoggedData.current = rateData
+
+        addHistory({
+            amount: numericAmount,
+            fromCurrency,
+            toCurrency,
+            rate,
+            result: numericAmount * rate,
+            rateDate: rateData.date,
+        })
+    }, [
+        rateData,
+        loading,
+        apiError,
+        amount,
+        fromCurrency,
+        toCurrency,
+        addHistory
+    ])
 
     return (
         <Stack spacing={4}>
@@ -118,18 +188,37 @@ export default function ConverterPage() {
             >
                 {/* LEFT COLUMN */}
                 <Stack spacing={3}>
-                    <ConverterForm
-                        amount={amount}
-                        setAmount={handleAmountChange}
-                        fromCurrency={fromCurrency}
-                        setFromCurrency={handleFromChange}
-                        toCurrency={toCurrency}
-                        setToCurrency={handleToChange}
-                        onSwap={handleSwap}
-                        onSubmit={handleSubmit}
-                        currencies={currencies}
-                        error={error}
-                    />
+                    <Box>
+                        <Stack
+                            direction="row"
+                            justifyContent="flex-end"
+                            sx={{ mb: 1 }}
+                        >
+                            <Button
+                                size="small"
+                                startIcon={
+                                    isFavorite ? <Favorite /> : <FavoriteBorder />
+                                }
+                                onClick={handleFavorite}
+                                disabled={isFavorite}
+                            >
+                                {isFavorite ? 'Saved to favorites' : 'Add to favorites'}
+                            </Button>
+                        </Stack>
+
+                        <ConverterForm
+                            amount={amount}
+                            setAmount={handleAmountChange}
+                            fromCurrency={fromCurrency}
+                            setFromCurrency={handleFromChange}
+                            toCurrency={toCurrency}
+                            setToCurrency={handleToChange}
+                            onSwap={handleSwap}
+                            onSubmit={handleSubmit}
+                            currencies={currencies}
+                            error={error}
+                        />
+                    </Box>
 
                     <ConversionResult
                         amount={amount}
@@ -173,10 +262,7 @@ export default function ConverterPage() {
                                 bgcolor: 'action.hover',
                             }}
                         >
-                            <Typography
-                                variant="caption"
-                                color="text.secondary"
-                            >
+                            <Typography variant="caption" color="text.secondary">
                                 DATA SOURCE
                             </Typography>
 
@@ -184,10 +270,7 @@ export default function ConverterPage() {
                                 Frankfurter API
                             </Typography>
 
-                            <Typography
-                                variant="caption"
-                                color="text.secondary"
-                            >
+                            <Typography variant="caption" color="text.secondary">
                                 Reference exchange rates
                             </Typography>
                         </Box>
@@ -226,10 +309,7 @@ export default function ConverterPage() {
                     sx={{ mt: 0.3 }}
                 />
 
-                <Typography
-                    variant="caption"
-                    color="text.secondary"
-                >
+                <Typography variant="caption" color="text.secondary">
                     Rates are informational reference rates and may differ
                     from those offered by banks, card providers, or exchange offices.
                 </Typography>

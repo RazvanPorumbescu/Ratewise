@@ -1,16 +1,72 @@
-# React + Vite
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+# Ratewise – Currency Converter
 
-Currently, two official plugins are available:
+Ratewise is a modern currency conversion application built
+with React and Material UI.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+It allows users to convert currencies using exchange rates
+provided by the Frankfurter API.
 
-## React Compiler
+## Features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- Real-time currency conversion using available reference rates
+- Currency pair reversal
+- Favorite currency pairs
+- Recent conversion history
+- Light and dark themes
+- Responsive user interface
+- Persistent preferences using LocalStorage
 
-## Expanding the ESLint configuration
+## Technologies
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+- React
+- JavaScript
+- Vite
+- Material UI
+- React Router
+- Frankfurter API
+
+## Installation
+
+Clone the repository:
+
+```bash
+git clone YOUR_GITHUB_REPOSITORY_URL
+```
+
+Navigate to the project directory:
+
+```bash
+cd Ratewise
+```
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+Start the development server:
+
+```bash
+npm run dev
+```
+
+## API
+
+Ratewise uses the Frankfurter API:
+
+https://frankfurter.dev/
+
+Exchange rates are informational and may differ from
+bank rates or exchange office rates.
+
+## Project Documentation
+
+See [docs/plan.md](docs/plan.md) for the project plan,
+features, technologies, and development stages.
+
+## License
+
+This project was created for educational purposes.
+

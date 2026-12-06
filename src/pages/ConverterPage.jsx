@@ -1,30 +1,183 @@
 
-import { Typography, Stack, Paper } from '@mui/material'
+import { useState } from 'react'
+import { Box, Paper, Stack, Typography } from '@mui/material'
+import { CalendarMonth, InfoOutlined } from '@mui/icons-material'
+
+import ConverterForm from '../components/converter/ConverterForm'
+import ConversionResult from '../components/converter/ConversionResult'
+import { currencies } from '../data/currencies'
 
 export default function ConverterPage() {
+    const [amount, setAmount] = useState('100')
+    const [fromCurrency, setFromCurrency] = useState('EUR')
+    const [toCurrency, setToCurrency] = useState('USD')
+    const [error, setError] = useState('')
+    const [submitted, setSubmitted] = useState(false)
+
+    const handleAmountChange = (value) => {
+        setAmount(value)
+        setError('')
+        setSubmitted(false)
+    }
+
+    const handleSwap = () => {
+        setFromCurrency(toCurrency)
+        setToCurrency(fromCurrency)
+        setSubmitted(false)
+    }
+
+    const handleSubmit = () => {
+        const numericAmount = Number(amount)
+
+        if (!amount.trim() || !Number.isFinite(numericAmount) || numericAmount <= 0) {
+            setError('Please enter an amount greater than zero.')
+            setSubmitted(false)
+            return
+        }
+
+        if (fromCurrency === toCurrency) {
+            setError('Please select two different currencies.')
+            setSubmitted(false)
+            return
+        }
+
+        setError('')
+        setSubmitted(true)
+    }
+
     return (
-        <Stack spacing={2}>
-            <Typography variant="overline" color="primary">
-                THE SMARTER WAY TO CONVERT
-            </Typography>
-
-            <Typography variant="h3" fontWeight={700}>
-                Currency, made clear.
-            </Typography>
-
-            <Typography color="text.secondary">
-                Convert currencies with the latest available reference rates.
-                Simple, transparent, and always easy to understand.
-            </Typography>
-
-            <Paper sx={{ p: 4, mt: 3, borderRadius: 4 }}>
-                <Typography variant="h6">
-                    Currency converter
+        <Stack spacing={4}>
+            <Box>
+                <Typography
+                    variant="overline"
+                    color="primary"
+                    fontWeight={700}
+                >
+                    THE SMARTER WAY TO CONVERT
                 </Typography>
-                <Typography color="text.secondary">
-                    Your converter interface will be implemented in Commit 5.
+
+                <Typography
+                    variant="h2"
+                    fontWeight={800}
+                    sx={{
+                        fontSize: { xs: '2.3rem', md: '3.2rem' },
+                        letterSpacing: '-1.5px',
+                        mt: 1,
+                    }}
+                >
+                    Currency, made clear.
                 </Typography>
-            </Paper>
+
+                <Typography
+                    color="text.secondary"
+                    sx={{ mt: 1, maxWidth: 570, lineHeight: 1.8 }}
+                >
+                    Convert currencies with transparent reference rates.
+                    Simple, reliable, and easy to understand.
+                </Typography>
+            </Box>
+
+            <Box
+                sx={{
+                    display: 'grid',
+                    gridTemplateColumns: {
+                        xs: '1fr',
+                        md: '1.4fr 1fr',
+                    },
+                    gap: 3,
+                    alignItems: 'start',
+                }}
+            >
+                <ConverterForm
+                    amount={amount}
+                    setAmount={handleAmountChange}
+                    fromCurrency={fromCurrency}
+                    setFromCurrency={(value) => {
+                        setFromCurrency(value)
+                        setSubmitted(false)
+                    }}
+                    toCurrency={toCurrency}
+                    setToCurrency={(value) => {
+                        setToCurrency(value)
+                        setSubmitted(false)
+                    }}
+                    onSwap={handleSwap}
+                    onSubmit={handleSubmit}
+                    currencies={currencies}
+                    error={error}
+                />
+
+                <Stack spacing={3}>
+                    <Paper sx={{ p: 3, borderRadius: 4 }}>
+                        <Typography variant="overline" color="primary">
+                            A LITTLE MORE CLARITY
+                        </Typography>
+
+                        <Typography variant="h5" fontWeight={700} sx={{ mt: 1 }}>
+                            Rates you can understand.
+                        </Typography>
+
+                        <Typography color="text.secondary" sx={{ mt: 2, lineHeight: 1.8 }}>
+                            Every conversion will include the exchange rate
+                            and its effective date, so you know when the
+                            reference data was published.
+                        </Typography>
+
+                        <Box
+                            sx={{
+                                mt: 3,
+                                p: 2,
+                                borderRadius: 3,
+                                bgcolor: 'action.hover',
+                            }}
+                        >
+                            <Typography variant="caption" color="text.secondary">
+                                DATA SOURCE
+                            </Typography>
+                            <Typography fontWeight={700}>
+                                Frankfurter API
+                            </Typography>
+                            <Typography variant="caption" color="text.secondary">
+                                Reference exchange rates
+                            </Typography>
+                        </Box>
+                    </Paper>
+
+                    <Paper sx={{ p: 3, borderRadius: 4 }}>
+                        <Stack direction="row" alignItems="center" spacing={1}>
+                            <CalendarMonth color="primary" />
+                            <Typography fontWeight={700}>
+                                Exchange rate information
+                            </Typography>
+                        </Stack>
+
+                        <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
+                            Reference rates and publication dates will be
+                            displayed after connecting the exchange rate API.
+                        </Typography>
+                    </Paper>
+
+                    <ConversionResult
+                        amount={amount}
+                        fromCurrency={fromCurrency}
+                        toCurrency={toCurrency}
+                        submitted={submitted}
+                    />
+                </Stack>
+            </Box>
+
+            <Box display="flex" alignItems="flex-start" gap={1}>
+                <InfoOutlined
+                    color="action"
+                    fontSize="small"
+                    sx={{ mt: 0.3 }}
+                />
+                <Typography variant="caption" color="text.secondary">
+                    Rates are informational reference rates and may differ
+                    from those offered by banks, card providers, or exchange offices.
+                </Typography>
+            </Box>
         </Stack>
     )
 }
+
